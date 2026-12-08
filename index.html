@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inforimator 2026</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #222;
+  color: white;
+  font-family: Arial, sans-serif;
+  overflow: hidden;
+}
+#viewer {
+  height: calc(100dvh - 65px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#book {
+  margin: auto;
+}
+.controls {
+  height: 65px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+button {
+  background: #444;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 12px 20px;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.controls {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 55px;
+  background: #222;
+  z-index: 99999;
+}
+#viewer {
+  position: fixed;
+  top: 55px;
+  left: 0;
+  width: 100%;
+  height: calc(100dvh - 55px);
+  overflow: hidden;
+}
+#book {
+  max-height: 100%;
+}
+</style>
+
+</head>
+<body>
+
+<div id="viewer">
+  <div id="book"></div>
+</div>
+
+<div class="controls">
+  <button onclick="book.flipPrev()">❮</button>
+  <button onclick="readPage()">Branje HD</button><span id="counter">1 / 48</span>
+  <button onclick="book.flipNext()">❯</button>
+</div>
+
+<script src="page-flip.js"></script>
+<script>
+let book;
+    function readPage() {
+      const page = book.getCurrentPageIndex() + 1;
+      window.open("strani-hd/stran-" + String(page).padStart(3, "0") + ".webp", "_blank");
+    }
+const cover = new Image();
+
+cover.onload = function() {
+  const ratio = cover.naturalHeight / cover.naturalWidth;
+
+  book = new St.PageFlip(document.getElementById("book"), {
+    width: 600,
+    height: Math.round(600 * ratio),
+    size: "stretch",
+    minWidth: 100,
+    maxWidth: 1200,
+    minHeight: 100,
+    maxHeight: 1600,
+    showCover: true,
+    usePortrait: true,
+    drawShadow: true,
+    maxShadowOpacity: 0.4,
+    flippingTime: 800,
+    mobileScrollSupport: false
+  });
+
+  const pages = Array.from({length: 48}, (_, i) =>
+    "strani-hd/stran-" + String(i + 1).padStart(3, "0") + ".webp"
+  );
+
+  book.on("flip", e => {
+    document.getElementById("counter").textContent =
+      (e.data + 1) + " / 48";
+  });
+
+  const elements = pages.map(src => {
+      const page = document.createElement("div");
+      page.style.background = "white";
+      const img = document.createElement("img");
+      img.src = src;
+      img.loading = "lazy";
+      img.style.width = "100%";
+      img.style.height = "100%";
+      img.style.objectFit = "contain";
+      img.draggable = false;
+      page.appendChild(img);
+      document.getElementById("book").appendChild(page);
+      return page;
+    });
+    book.loadFromHTML(elements);
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight") book.flipNext();
+    if (e.key === "ArrowLeft") book.flipPrev();
+  });
+};
+
+cover.src = "strani-hd/stran-001.webp";
+</script>
+</body>
+</html>
